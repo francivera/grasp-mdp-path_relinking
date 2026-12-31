@@ -16,27 +16,31 @@ def gpr(sol1,sol2,deadline):  # sol1 y sol2 los pasamos como una lista y en resu
         vecinos=[]
         salen=[x for x in actual if x not in sol2['sol']]
         entran=[x for x in sol2['sol'] if x not in actual]
+        if not salen or not entran:
+            break
         for y in salen:
             for x in entran:
                 vecino=solution.createEmptySolution(inst)
                 vecino['sol']=(actual-{y})|{x}
                 vecino['of']=solution.evaluate(vecino)
                 vecinos.append(vecino)
+        if not vecinos:
+            break
         actual_dic=max(vecinos,key=lambda a:a['of'])
         actual=actual_dic['sol']
         if actual_dic['of']>mejor['of']:
             mejor=actual_dic
     return mejor
 
-def run_grasp_pr_csv(inst, alpha=0.5, n_elite=10, pr_budget_s=15.0):
+def run_grasp_pr_csv(inst, alpha=0.5, n_elite=10, pr_budget_s=5.0):
     t0 = time.perf_counter()
 
-    # Fase 1: GRASP genera el conjunto élite
+    # GRASP genera el conjunto élite
     eliteset = []
     best = None
     t_best = 0.0
     for i in range(n_elite):
-        sol = grasp.execute(inst, 5, alpha)
+        sol = grasp.execute(inst, 10, alpha)
         eliteset.append(sol)
         if best is None or sol['of'] > best['of']:
             best = sol
@@ -71,7 +75,7 @@ def main(paths, csv_out="experiments/pr.csv"):
         for path in paths:
             inst = instance.readInstance("instances/" + path)
             if i>=6:
-                result = run_grasp_pr_csv(inst,0.5,n_elite=10,pr_budget_s=60.0)
+                result = run_grasp_pr_csv(inst,0.5,n_elite=10,pr_budget_s=80.0)
             else:
                 result = run_grasp_pr_csv(inst)
             i+=1
