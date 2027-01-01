@@ -46,30 +46,38 @@ def run_grasp_pr_csv(inst, alpha=0.5, n_elite=10, pr_budget_s=5.0):
             best = sol
             t_best = time.perf_counter() - t0
     best_elite_of=best['of']
+    t_grasp = time.perf_counter() - t0
     # Fase 2: Path Relinking entre todas las parejas (máximo pr_budget_s)
     deadline = time.perf_counter() + pr_budget_s
     total_pairs = 0
+    hit=0
+    t_pr_start = time.perf_counter()
     for s1, s2 in combinations(eliteset, 2):
         if time.perf_counter() >= deadline:
             break
         mejor = gpr(s1, s2, deadline)
         total_pairs += 1
         if mejor['of'] > best['of']:
+            hit+=1
             print(f"Mejor combinacion: {mejor['of']}")
             best = mejor
             t_best = time.perf_counter() - t0
+    t_pr= time.perf_counter() - t_pr_start
 
     return {
         "z_best": best['of'],
-        "Mejora": round(100*(best['of'] - best_elite_of)/best_elite_of,4),
+        "Dev": round(100*(best['of'] - best_elite_of)/best_elite_of,6),
+        "Hits": hit,
         "t_best": t_best,
-        "t_total": time.perf_counter() - t0,
+        "t_grasp": t_grasp,
+        "t_pr": t_pr,
+        "t_total": t_grasp + t_pr,
         "pr_pairs": total_pairs,
     }
 paths=["MDG-a_1_100_m10.txt","MDG-a_4_100_m10.txt","MDG-a_10_100_m10.txt","MDG-a_12_100_m10.txt","MDG-a_14_100_m10.txt","MDG-a_20_100_m10.txt","MDG-a_2_n500_m50.txt","MDG-a_5_n500_m50.txt","MDG-a_6_n500_m50.txt","MDG-a_9_n500_m50.txt","MDG-a_13_n500_m50.txt","MDG-a_16_n500_m50.txt","MDG-a_17_n500_m50.txt","MDG-a_19_n500_m50.txt","MDG-a_20_n500_m50.txt"]
 def main(paths, csv_out="experiments/pr.csv"):
     with open(csv_out, "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=["instance", "z_best","Mejora", "t_best", "t_total",  "pr_pairs"])
+        writer = csv.DictWriter(f, fieldnames=["instance", "z_best","Dev", "Hits", "t_best", "t_grasp", "t_pr", "t_total"],extrasaction="ignore")
         writer.writeheader()
         i=0
         for path in paths:
